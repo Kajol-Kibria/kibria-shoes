@@ -227,13 +227,29 @@ const readLocalStorage = <T,>(key: string, fallback: T): T => {
 
 const customerRouteClass = "hover:text-black text-gray-500 transition";
 
+
 function SiteNavbar({ cartCount, isAdminAuthenticated }: { cartCount: number; isAdminAuthenticated: boolean }) {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Animation logic
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (mobileNavOpen) {
+      setDrawerVisible(true);
+    } else {
+      timeout = setTimeout(() => setDrawerVisible(false), 200);
+    }
+    return () => timeout && clearTimeout(timeout);
+  }, [mobileNavOpen]);
+
   return (
     <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 py-5 lg:px-12">
         <Link to="/" className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Kibria Shoes
         </Link>
+        {/* Desktop Navbar */}
         <nav className="hidden items-center gap-9 text-sm font-medium md:flex">
           <Link to="/" className="text-black">
             Home
@@ -267,9 +283,115 @@ function SiteNavbar({ cartCount, isAdminAuthenticated }: { cartCount: number; is
           >
             <ShieldCheck className="h-5 w-5" />
           </Link>
-          <Menu className="h-5 w-5 text-gray-700 md:hidden" />
+          {/* Mobile menu hamburger */}
+          <button
+            className="md:hidden"
+            aria-label="Open mobile menu"
+            onClick={() => setMobileNavOpen(true)}
+            type="button"
+          >
+            <Menu className="h-5 w-5 text-gray-700" />
+          </button>
         </div>
       </div>
+      {/* Mobile Nav Drawer with animation */}
+      {drawerVisible && (
+        <div
+          className={`fixed inset-0 z-[60] h-screen w-screen flex md:hidden`}
+          style={{ minHeight: '100vh' }}
+        >
+          {/* Overlay */}
+          <button
+            className={`fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200 ${mobileNavOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            style={{ zIndex: 60 }}
+            aria-label="Close mobile menu"
+            onClick={() => setMobileNavOpen(false)}
+            type="button"
+            tabIndex={-1}
+          />
+          {/* Side Drawer */}
+          <div
+            className={`
+              fixed left-0 top-0 h-full w-4/5 max-w-xs bg-white shadow-2xl z-[61] flex flex-col
+              transition-transform duration-200
+              ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}
+            `}
+            style={{ minWidth: 250, height: '100vh' }}
+          >
+            <div className="flex items-center justify-between px-6 py-5 border-b border-black/10 bg-white">
+              <Link
+                to="/"
+                className="text-xl font-extrabold tracking-tight"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                Kibria Shoes
+              </Link>
+              <button
+                className="p-1 rounded hover:bg-black/5 transition"
+                aria-label="Close mobile menu"
+                onClick={() => setMobileNavOpen(false)}
+                type="button"
+              >
+                <svg height={22} width={22} stroke="currentColor" fill="none" viewBox="0 0 22 22">
+                  <line x1="6" y1="6" x2="16" y2="16" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="16" y1="6" x2="6" y2="16" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <nav className="flex flex-col text-base font-semibold pt-3 pb-5 bg-white h-full">
+              <Link
+                to="/"
+                className="px-6 py-3 border-b border-black/10 hover:bg-black/5 transition"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                Home
+              </Link>
+              <Link
+                to="/shop"
+                className="px-6 py-3 border-b border-black/10 hover:bg-black/5 transition"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                Shop
+              </Link>
+              <Link
+                to="/collection"
+                className="px-6 py-3 border-b border-black/10 hover:bg-black/5 transition"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                Collection
+              </Link>
+              <Link
+                to="/customize"
+                className="px-6 py-3 border-b border-black/10 hover:bg-black/5 transition"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                Customize
+              </Link>
+              <Link
+                to="/cart"
+                className="px-6 py-3 border-b border-black/10 hover:bg-black/5 flex items-center transition"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                <ShoppingCart className="mr-2 h-5 w-5 text-gray-700" /> Cart
+                {cartCount > 0 && (
+                  <span className="ml-2 rounded-full bg-[#ff8a8a] px-1.5 text-xs font-bold text-black">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+              <Link
+                to={isAdminAuthenticated ? "/admin" : "/admin/login"}
+                className="px-6 py-3 border-b border-black/10 hover:bg-black/5 flex items-center transition"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                <ShieldCheck className="mr-2 h-5 w-5 text-gray-700" /> Admin
+              </Link>
+              {/* Optionally space-filler for full-height */}
+              <div className="flex-1" />
+            </nav>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
